@@ -130,6 +130,11 @@ pub fn default_records() -> Vec<RecordConfig> {
         // applies the `proxied: true` default, and the site is behind Cloudflare like every other name.
         ("inillucent.com", "inillucent.com"),
         ("inillucent.com", "www.inillucent.com"),
+        // task-2700. Umbra, the coding agent's site, moved here from unluminous.com/umbra. This zone held no
+        // records when these two were added, so the first cycle takes the create path, which applies the
+        // `proxied: true` default, and the site is behind Cloudflare like every other name here.
+        ("umbra.ing", "umbra.ing"),
+        ("umbra.ing", "www.umbra.ing"),
     ]
     .into_iter()
     .map(|(zone_name, record_name)| RecordConfig {
@@ -223,10 +228,10 @@ mod tests {
         let values = valid_values();
         let config = AppConfig::from_lookup(|key| values.get(key).cloned()).unwrap();
         assert_eq!(config.interval, Duration::from_secs(300));
-        assert_eq!(config.records.len(), 24);
+        assert_eq!(config.records.len(), 26);
         assert_eq!(
             config.records.last().unwrap().record_name,
-            "www.inillucent.com"
+            "www.umbra.ing"
         );
         // task-2059. Asserted by name rather than only by the count, so a record removed and
         // another added in the same edit cannot leave the count right and the inventory wrong.
@@ -273,6 +278,13 @@ mod tests {
             .map(|record| record.record_name.as_str())
             .collect();
         assert_eq!(inillucent, vec!["inillucent.com", "www.inillucent.com"]);
+        let umbra: Vec<&str> = config
+            .records
+            .iter()
+            .filter(|record| record.zone_name == "umbra.ing")
+            .map(|record| record.record_name.as_str())
+            .collect();
+        assert_eq!(umbra, vec!["umbra.ing", "www.umbra.ing"]);
     }
 
     /// Verifies a scoped API token takes precedence without requiring global-key fields.
