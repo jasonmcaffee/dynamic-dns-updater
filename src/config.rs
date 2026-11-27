@@ -104,6 +104,9 @@ pub fn default_records() -> Vec<RecordConfig> {
         // Like the tasks board, a person types a password into it, so the record must stay proxied
         // and Cloudflare must be what terminates TLS.
         ("jasonmcaffee.com", "scriptures.jasonmcaffee.com"),
+        // task-2971. Vellum, the book library, served by vellum-server through the proxy. Proxied like the
+        // others, so Cloudflare terminates TLS; it refuses bodies over 100 MB, so Vellum takes large books in parts.
+        ("jasonmcaffee.com", "books.jasonmcaffee.com"),
         ("yogajhana.com", "yogajhana.com"),
         ("chordical.com", "chordical.com"),
         ("chordical.com", "www.chordical.com"),
@@ -228,7 +231,7 @@ mod tests {
         let values = valid_values();
         let config = AppConfig::from_lookup(|key| values.get(key).cloned()).unwrap();
         assert_eq!(config.interval, Duration::from_secs(300));
-        assert_eq!(config.records.len(), 26);
+        assert_eq!(config.records.len(), 27);
         assert_eq!(
             config.records.last().unwrap().record_name,
             "www.umbra.ing"
@@ -244,6 +247,7 @@ mod tests {
         assert!(jasonmcaffee.contains(&"tasks.jasonmcaffee.com"), "{jasonmcaffee:?}");
         assert!(jasonmcaffee.contains(&"bobmcaffee.jasonmcaffee.com"), "{jasonmcaffee:?}");
         assert!(jasonmcaffee.contains(&"scriptures.jasonmcaffee.com"), "{jasonmcaffee:?}");
+        assert!(jasonmcaffee.contains(&"books.jasonmcaffee.com"), "{jasonmcaffee:?}");
         let chordical: Vec<&str> = config
             .records
             .iter()
