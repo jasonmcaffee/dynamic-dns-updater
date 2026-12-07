@@ -128,6 +128,9 @@ pub fn default_records() -> Vec<RecordConfig> {
         // `proxied: true` default, and the site is behind Cloudflare exactly like every other name here.
         ("unluminous.com", "unluminous.com"),
         ("unluminous.com", "www.unluminous.com"),
+        // task-3293. The App Review demo board for the Unluminous phone app, a second tasks-api on 8296
+        // that the proxy routes this name to. The App Store review notes name this host.
+        ("unluminous.com", "demo.unluminous.com"),
         // task-1809. Inillucent, the retrieval-engine product site. This zone held no records at all
         // when these two were added, so the first cycle takes the create path - which is the one that
         // applies the `proxied: true` default, and the site is behind Cloudflare like every other name.
@@ -231,7 +234,7 @@ mod tests {
         let values = valid_values();
         let config = AppConfig::from_lookup(|key| values.get(key).cloned()).unwrap();
         assert_eq!(config.interval, Duration::from_secs(300));
-        assert_eq!(config.records.len(), 27);
+        assert_eq!(config.records.len(), 28);
         assert_eq!(
             config.records.last().unwrap().record_name,
             "www.umbra.ing"
@@ -274,7 +277,7 @@ mod tests {
             .filter(|record| record.zone_name == "unluminous.com")
             .map(|record| record.record_name.as_str())
             .collect();
-        assert_eq!(unluminous, vec!["unluminous.com", "www.unluminous.com"]);
+        assert_eq!(unluminous, vec!["unluminous.com", "www.unluminous.com", "demo.unluminous.com"]);
         let inillucent: Vec<&str> = config
             .records
             .iter()
