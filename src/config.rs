@@ -97,9 +97,10 @@ pub fn default_records() -> Vec<RecordConfig> {
         // what terminates TLS, and a sign-in over plain HTTP to the origin would put a password on
         // the wire.
         ("jasonmcaffee.com", "tasks.jasonmcaffee.com"),
-        // task-2195. The Bob McAffee tape archive. Its pages come from a Cloudflare Worker; its audio
+        // task-2195. The Bob McAffee tape archive, at bobmcaffee-reels since task-3619 gave bobmcaffee to
+        // the album site (a Worker Custom Domain, which keeps its own record). Its pages come from a Cloudflare Worker; its audio
         // comes from brl-sites on this machine through the proxy, so the record has to point here.
-        ("jasonmcaffee.com", "bobmcaffee.jasonmcaffee.com"),
+        ("jasonmcaffee.com", "bobmcaffee-reels.jasonmcaffee.com"),
         // task-2257. Scripture, a signed in study site served by scripture-server through the proxy.
         // Like the tasks board, a person types a password into it, so the record must stay proxied
         // and Cloudflare must be what terminates TLS.
@@ -248,7 +249,7 @@ mod tests {
             .map(|record| record.record_name.as_str())
             .collect();
         assert!(jasonmcaffee.contains(&"tasks.jasonmcaffee.com"), "{jasonmcaffee:?}");
-        assert!(jasonmcaffee.contains(&"bobmcaffee.jasonmcaffee.com"), "{jasonmcaffee:?}");
+        assert!(jasonmcaffee.contains(&"bobmcaffee-reels.jasonmcaffee.com"), "{jasonmcaffee:?}");
         assert!(jasonmcaffee.contains(&"scriptures.jasonmcaffee.com"), "{jasonmcaffee:?}");
         assert!(jasonmcaffee.contains(&"books.jasonmcaffee.com"), "{jasonmcaffee:?}");
         let chordical: Vec<&str> = config
